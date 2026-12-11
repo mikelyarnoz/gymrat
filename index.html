@@ -42,14 +42,14 @@ body[data-view=session] main{padding-bottom:calc(130px + var(--safe-b))}
 .num{font-variant-numeric:tabular-nums}
 /* Pantalla de PIN */
 .pin-screen{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;justify-content:center;
-  padding:calc(32px + var(--safe-t)) 28px calc(32px + var(--safe-b));max-width:440px;margin:0 auto}
+  padding:calc(32px + var(--safe-t)) max(20px, calc(50% - 220px)) calc(32px + var(--safe-b))}
 .pin-screen[hidden]{display:none}
 .pin-word{font-family:"Archivo",sans-serif;font-stretch:125%;font-weight:850;font-size:44px;letter-spacing:-.03em;margin-bottom:6px}
 .pin-sub{color:var(--muted);margin:0 0 28px;font-size:15px}
 .pin-screen input{width:100%;height:60px;border:0;border-radius:999px;background:var(--soft);padding:0 22px;font-family:"Archivo",sans-serif;font-stretch:115%;
   font-weight:800;font-size:22px;letter-spacing:.3em;text-align:center;color:var(--ink);-webkit-appearance:none;appearance:none}
 .pin-screen input:focus{outline:none;background:#fff;box-shadow:0 0 0 2.5px var(--ink)}
-.pin-screen button{margin-top:14px;width:100%;height:60px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-family:"Archivo",sans-serif;
+.pin-screen button{margin-top:14px;text-align:center;width:100%;height:60px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-family:"Archivo",sans-serif;
   font-stretch:115%;font-weight:800;font-size:17px;cursor:pointer}
 .pin-err{color:var(--red);font-size:13px;font-weight:600;min-height:20px;margin:12px 4px 0;text-align:center}
 /* Bordes de scroll: el contenido se funde con el fondo arriba y abajo, como en iOS */

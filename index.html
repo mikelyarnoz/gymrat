@@ -17,7 +17,9 @@
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
   /* La app ocupa toda la pantalla, respetando la muesca y la barra de inicio del iPhone */
-  #app{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border:0;display:block;background:var(--bg)}
+  /* La app empieza bajo la barra de estado y llega hasta el borde inferior de la pantalla */
+  #app{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:0;width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;display:block;background:var(--bg)}
+  #probe{position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px)}
   #pin{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:32px 24px calc(32px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto}
   .wordmark{font-family:"Archivo",sans-serif;font-stretch:125%;font-weight:850;font-size:40px;letter-spacing:-.03em;margin-bottom:6px}
   .sub{color:var(--muted);margin:0 0 28px;font-size:15px}
@@ -41,6 +43,7 @@
 </form>
 <p class="setup" id="setup" hidden>Falta pegar la URL de la app en <code>APP_URL</code>, dentro de index.html.</p>
 <iframe id="app" title="GymRat" hidden></iframe>
+<div id="probe"></div>
 
 <script>
 // URL de la app de Apps Script (la que termina en /exec)
@@ -55,7 +58,9 @@ function setPin(v){ try{ v ? localStorage.setItem(KEY, v) : localStorage.removeI
 
 function openApp(pin){
   form.hidden = true;
-  frame.src = APP_URL + (APP_URL.includes("?") ? "&" : "?") + "k=" + encodeURIComponent(pin);
+  // Margen de la barra de inicio del iPhone: se lo pasamos a la app para que coloque bien la barra inferior
+  const sb = parseFloat(getComputedStyle(document.getElementById("probe")).paddingBottom) || 0;
+  frame.src = APP_URL + (APP_URL.includes("?") ? "&" : "?") + "k=" + encodeURIComponent(pin) + "&sb=" + Math.round(sb);
   frame.hidden = false;
 }
 function askPin(message){

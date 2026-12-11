@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
 <title>GymRat</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11,100 +12,1075 @@
 <meta name="theme-color" content="#FAFAF8">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=barefoot,bedtime,front_hand,steps,wrist&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{ --bg:#FAFAF8; --ink:#131312; --muted:#666663; --soft:#F2F2EF; --red:#D92D2D; }
-  *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
-  /* La app ocupa toda la pantalla, respetando la muesca y la barra de inicio del iPhone */
-  /* La app ocupa toda la pantalla: la barra de estado queda transparente encima */
-  /* Fallo de iOS: como app de inicio con barra transparente, el alto se queda corto en lo que mide la barra de estado.
-     Sumamos ese alto a la página y al marco de la app para llegar hasta abajo del todo */
-  html{min-height:calc(100% + env(safe-area-inset-top,0px))}
-  #app{position:absolute;left:0;right:0;top:0;width:100%;height:calc(100% + env(safe-area-inset-top,0px));border:0;display:block;background:var(--bg)}
-  #probe{position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px);padding-top:env(safe-area-inset-top,0px)}
-  #pin{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:calc(32px + env(safe-area-inset-top,0px)) 24px calc(32px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto}
-  .wordmark{font-family:"Archivo",sans-serif;font-stretch:125%;font-weight:850;font-size:40px;letter-spacing:-.03em;margin-bottom:6px}
-  .sub{color:var(--muted);margin:0 0 28px;font-size:15px}
-  label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin:0 0 8px 4px}
-  input{width:100%;height:58px;border:0;border-radius:999px;background:var(--soft);padding:0 22px;font-family:"Archivo",sans-serif;font-stretch:115%;font-weight:800;font-size:22px;letter-spacing:.3em;text-align:center;color:var(--ink);-webkit-appearance:none;appearance:none}
-  input:focus{outline:none;background:#fff;box-shadow:0 0 0 2.5px var(--ink)}
-  button{margin-top:14px;width:100%;height:58px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-family:"Archivo",sans-serif;font-stretch:115%;font-weight:800;font-size:16px;cursor:pointer}
-  .err{color:var(--red);font-size:13px;font-weight:600;min-height:20px;margin:12px 4px 0;text-align:center}
-  .setup{color:var(--muted);font-size:13px;line-height:1.5;text-align:center}
-  [hidden]{display:none!important}
+/* ===== GymRat · sistema visual ===== */
+:root{
+  color-scheme:light;
+  --bg:#FAFAF8; --card:#FFFFFF; --ink:#131312; --muted:#666663; --soft:#F2F2EF; --track:#EFEFEC;
+  --line:#ECECE8; --icon-fill:#DEDED9; --icon-fill-dark:#3B3B39; --on-ink:#FFFFFF; --sub-on-ink:#D2D2CE;
+  --red:#D92D2D; --green:#23804A; --green-ink:#17613A; --red-ink:#9E2A21;
+  --shadow:inset 0 1px 0 #fff,0 14px 36px rgba(20,20,18,.07),0 0 0 1px rgba(20,20,18,.045);
+  --display:"Archivo","Inter",system-ui,sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);--top:max(28px, calc(var(--safe-t) + 18px));--bot:max(20px, calc(var(--safe-b) - 8px));
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
+/* Fallo de iOS: como app de inicio con barra de estado transparente, el alto se queda corto en lo que mide esa barra */
+@media (display-mode: standalone){ html{min-height:calc(100% + env(safe-area-inset-top,0px))} }
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);
+  font-family:"Inter",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.4;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+main{max-width:480px;margin:0 auto;padding:var(--top) 20px calc(120px + var(--safe-b))}
+body[data-view=session] main{padding-bottom:calc(130px + var(--safe-b))}
+.num{font-variant-numeric:tabular-nums}
+/* Pantalla de PIN */
+.pin-screen{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;justify-content:center;
+  padding:calc(32px + var(--safe-t)) 28px calc(32px + var(--safe-b));max-width:440px;margin:0 auto}
+.pin-screen[hidden]{display:none}
+.pin-word{font-family:"Archivo",sans-serif;font-stretch:125%;font-weight:850;font-size:44px;letter-spacing:-.03em;margin-bottom:6px}
+.pin-sub{color:var(--muted);margin:0 0 28px;font-size:15px}
+.pin-screen input{width:100%;height:60px;border:0;border-radius:999px;background:var(--soft);padding:0 22px;font-family:"Archivo",sans-serif;font-stretch:115%;
+  font-weight:800;font-size:22px;letter-spacing:.3em;text-align:center;color:var(--ink);-webkit-appearance:none;appearance:none}
+.pin-screen input:focus{outline:none;background:#fff;box-shadow:0 0 0 2.5px var(--ink)}
+.pin-screen button{margin-top:14px;width:100%;height:60px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-family:"Archivo",sans-serif;
+  font-stretch:115%;font-weight:800;font-size:17px;cursor:pointer}
+.pin-err{color:var(--red);font-size:13px;font-weight:600;min-height:20px;margin:12px 4px 0;text-align:center}
+/* Bordes de scroll: el contenido se funde con el fondo arriba y abajo, como en iOS */
+.edge{position:fixed;left:0;right:0;pointer-events:none}
+.edge-bottom{bottom:0;height:calc(var(--safe-b) + 56px);z-index:5;background:linear-gradient(rgba(250,250,248,0),var(--bg) 75%)}
+.d{font-family:var(--display)}
+.card{background:var(--card);box-shadow:var(--shadow)}
+.press{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.press:active{transform:scale(.97)}
+.ico{flex:none;display:block}
+.msym{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;
+  white-space:nowrap;direction:ltr;display:inline-block;width:1em;height:1em;overflow:hidden;-webkit-font-smoothing:antialiased;
+  font-feature-settings:"liga";font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24}
+/* En negativo (sobre fondo negro): mismo icono en línea, con trazo más fino */
+.msym.inv{font-variation-settings:"FILL" 0,"wght" 200,"GRAD" -25,"opsz" 24}
+
+/* Cabeceras */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wordmark{font-family:var(--display);font-stretch:125%;font-weight:850;font-size:22px;letter-spacing:-.03em}
+.page-title{font-family:var(--display);font-stretch:125%;font-weight:850;font-size:26px;line-height:1.05;letter-spacing:-.03em}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);
+  font-size:12px;font-weight:600;line-height:1;white-space:nowrap;flex:none}
+.status{text-transform:lowercase}
+.status:empty{display:none}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.status.ok{color:var(--green-ink)}
+.status.ok::before{background:var(--green);box-shadow:0 0 0 3px rgba(35,128,74,.18)}
+.status.warn{color:var(--red-ink)}
+.status.warn::before{background:var(--red);box-shadow:0 0 0 3px rgba(217,45,45,.18)}
+
+/* Portada: tarjeta destacada */
+.hero{position:relative;display:block;width:100%;margin-top:24px;height:236px;padding:22px;border-radius:32px;background:var(--ink);color:var(--on-ink);
+  box-shadow:0 18px 40px rgba(20,20,18,.22)}
+.hero-top{position:absolute;left:22px;right:22px;top:22px;display:flex;align-items:center;justify-content:space-between}
+.badge{padding:6px 12px;border-radius:999px;background:#fff;color:var(--ink);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.hero-title{position:absolute;left:22px;right:22px;top:76px;display:flex;align-items:flex-end;gap:14px}
+.big{font-family:var(--display);font-stretch:125%;font-weight:850;letter-spacing:-.04em;line-height:.82}
+.hero .big{font-size:92px}
+.hero-name{font-family:var(--display);font-stretch:112%;font-weight:750;font-size:19px;line-height:1.1;padding-bottom:4px;text-transform:lowercase}
+.hero-foot{position:absolute;left:22px;right:20px;bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.hero-foot span:first-child{font-size:14px;color:var(--sub-on-ink)}
+.hero-done .go svg{width:22px;height:22px}
+.go{width:46px;height:46px;border-radius:50%;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center}
+
+/* Esta semana */
+.week{margin-top:12px;padding:18px;border-radius:30px}
+.week-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.h2{font-family:var(--display);font-stretch:115%;font-weight:800;font-size:18px;letter-spacing:-.02em}
+.streak{display:flex;align-items:center;gap:6px;font-family:var(--display);font-stretch:115%;font-weight:800;font-size:16px}
+.week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:8px}
+.wd i{width:100%;height:64px;border-radius:999px;background:var(--soft);display:flex;align-items:flex-start;justify-content:center;padding-top:10px}
+.wd.done i{background:var(--ink);color:#fff}
+.wd.done.today i{box-shadow:none}
+.wd b{font-size:12px;font-weight:500;color:var(--muted)}
+.wd.done b{font-weight:700;color:var(--ink)}
+.wd i{flex-direction:column;align-items:center;justify-content:space-between;padding:9px 0 10px;font-style:normal}
+.wd em{font-style:normal;font-family:var(--display);font-stretch:115%;font-weight:800;font-size:12px;line-height:1}
+.wd.done i{color:#fff}
+.wd.plan i{background:#fff;color:#8E8E8A;border:2px dashed #C9C9C4;padding:7px 0 8px}
+.wd.rest i{color:#A3A39F}
+.wd em.ghost{visibility:hidden}
+.week-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.week-track::-webkit-scrollbar{display:none}
+.week-page{flex:0 0 100%;scroll-snap-align:start;padding:0 18px}
+.week-range{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.week-foot{display:flex;align-items:center;justify-content:center;margin-top:16px}
+.week-dots{display:flex;align-items:center;gap:6px}
+.week-dots span{width:6px;height:6px;border-radius:999px;background:#DADAD5;transition:width .25s,background-color .25s}
+.week-dots span.on{width:18px;background:var(--ink)}
+.week-legend{display:flex;gap:12px;font-size:11px;color:var(--muted)}
+.week-legend span{display:flex;align-items:center;gap:6px}
+.lg{width:10px;height:10px;border-radius:50%;display:inline-block}
+.lg.done{background:var(--ink)}
+.lg.plan{border:1.5px dashed var(--ink)}
+.lg.rest{background:var(--soft);box-shadow:inset 0 0 0 1px #DADAD5}
+/* Hoy: contorno discontinuo negro (si aún no está hecho) y la letra en un círculo negro */
+.wd.today:not(.done) i{background:#fff;color:var(--ink);border:2px dashed var(--ink);box-shadow:none;padding:7px 0 8px}
+.wd.today b{width:22px;height:22px;margin-top:-3px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.week-next{display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.week-next-name{flex:1;font-family:var(--display);font-stretch:112%;font-weight:750;font-size:14px}
+.week-when{padding:5px 11px;border-radius:999px;background:var(--soft);font-size:12px;font-weight:600}
+
+/* Otros días */
+.section-label{margin:22px 0 10px;font-family:var(--display);font-stretch:115%;font-weight:800;font-size:14px;letter-spacing:-.01em}
+.others{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mini{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:14px;padding:14px;border-radius:26px;width:100%}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mini-num{font-family:var(--display);font-stretch:125%;font-weight:850;font-size:34px;line-height:.85;letter-spacing:-.04em;margin-bottom:8px}
+.mini-name{font-family:var(--display);font-stretch:112%;font-weight:750;font-size:14px;line-height:1.2;margin:3px 0 4px;letter-spacing:-.01em;text-transform:lowercase}
+.mini small{display:block;font-size:12px;color:var(--muted)}
+
+/* Barra inferior */
+.nav{position:fixed;left:20px;right:20px;bottom:var(--bot);max-width:440px;margin:0 auto;z-index:6;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:6px;border-radius:999px;
+  background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);
+  box-shadow:0 16px 40px rgba(20,20,18,.12),0 0 0 1px rgba(20,20,18,.05)}
+.nav button{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:999px;
+  font-family:var(--display);font-stretch:112%;font-weight:700;font-size:14px;color:var(--ink);transition:background-color .2s,color .2s}
+.nav button[aria-current=true]{background:var(--ink);color:#fff}
+
+/* Entrenamiento */
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;margin:calc(0px - var(--top)) -20px 0;padding:var(--top) 20px 10px}
+.back{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.spacer{flex:1}
+.session-title{display:flex;align-items:flex-end;gap:14px;margin:20px 0 24px}
+.session-title .big{font-size:64px}
+.session-title h1{font-family:var(--display);font-stretch:115%;font-weight:800;font-size:20px;line-height:1.08;letter-spacing:-.02em;padding-bottom:2px;text-transform:lowercase}
+.ex{margin-bottom:12px;padding:18px;border-radius:30px}
+.ex-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ex h3{font-family:var(--display);font-stretch:112%;font-weight:750;font-size:16px;line-height:1.2;letter-spacing:-.01em;text-transform:lowercase}
+.target{flex:none;padding:5px 11px;border-radius:999px;background:var(--soft);font-family:var(--display);font-stretch:115%;font-weight:800;font-size:12px}
+.last{margin:6px 0 14px;font-size:13px;color:var(--muted)}
+.sets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.set label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px;text-align:center}
+.set input{width:100%;height:58px;border:0;border-radius:999px;padding:0 2px;background:var(--soft);color:var(--ink);
+  box-shadow:inset 0 2px 4px rgba(20,20,18,.05);text-align:center;font-family:var(--display);font-stretch:115%;font-weight:800;font-size:20px;
+  -webkit-appearance:none;appearance:none;transition:background-color .15s,color .15s,box-shadow .15s}
+.set input::placeholder{color:#9A9A96;opacity:1}
+.set input.filled{background:var(--ink);color:#fff;box-shadow:0 6px 14px rgba(20,20,18,.18)}
+.set input:focus{outline:none;background:#fff;color:var(--ink);box-shadow:0 0 0 2.5px var(--ink),0 10px 24px rgba(20,20,18,.14)}
+.stretch{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:26px;font-size:15px;font-weight:500}
+.stretch span{width:40px;height:40px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;flex:none}
+.discard{display:block;margin:20px auto 0;padding:10px 14px;font-size:14px;font-weight:600;color:var(--red)}
+.save{position:fixed;left:20px;right:20px;bottom:var(--bot);max-width:440px;margin:0 auto;z-index:6;height:60px;border-radius:999px;
+  background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-stretch:115%;font-weight:800;font-size:16px;box-shadow:0 16px 36px rgba(20,20,18,.28)}
+.save:disabled{opacity:.6}
+
+/* Historial */
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:22px 0 18px;padding:4px;border-radius:999px;background:var(--track)}
+.seg button{display:flex;align-items:center;justify-content:center;height:42px;border-radius:999px;
+  font-family:var(--display);font-stretch:112%;font-weight:750;font-size:14px;transition:background-color .2s,box-shadow .2s}
+.seg button[aria-selected=true]{background:#fff;box-shadow:0 2px 6px rgba(20,20,18,.12)}
+.sess{margin-bottom:10px;border-radius:26px}
+.sess.feat{border-radius:32px;margin-bottom:12px}
+.sess summary{list-style:none;display:flex;align-items:center;gap:14px;padding:14px 18px;cursor:pointer}
+.sess summary::-webkit-details-marker{display:none}
+.sess.feat summary{align-items:flex-end;padding:22px 22px 18px}
+.sess.feat .big{font-size:76px}
+.sess-name{font-family:var(--display);font-stretch:112%;font-weight:750;font-size:16px;letter-spacing:-.01em;text-transform:lowercase}
+.sess.feat .sess-name{font-stretch:115%;font-weight:800;font-size:18px;line-height:1.1}
+.sess small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.sess .chev{color:var(--muted);display:flex;transition:transform .25s}
+.sess[open] .chev{transform:rotate(90deg)}
+.cal{padding:18px;border-radius:30px;margin-bottom:12px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-title{text-align:center}
+.cal-title .h2{text-transform:lowercase}
+.cal-title small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.cal-nav{width:36px;height:36px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal-dow{margin-bottom:6px}
+.cal-dow b{text-align:center;font-size:11px;font-weight:600;color:var(--muted)}
+.cd{height:52px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--soft);color:var(--muted)}
+.cd small{font-size:12px;font-weight:500;line-height:1}
+.cd em{font-style:normal;font-family:var(--display);font-stretch:115%;font-weight:800;font-size:14px;line-height:1}
+.cd.done{background:var(--ink);color:#fff}
+.cd.done small{color:#B9B9B5}
+.cd.today:not(.done){background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.cd.done{gap:4px}
+.cd.add{position:relative}
+.cd.add:active{background:#E6E6E2}
+.add-hint{padding:10px 22px 4px;font-size:13px;color:var(--muted)}
+.add-list{display:grid;gap:8px;padding:12px 16px 18px}
+.add-opt{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;border-radius:20px;background:var(--soft)}
+.add-opt span{flex:1;display:flex;align-items:baseline;gap:10px}
+.add-opt em{font-style:normal;font-family:var(--display);font-stretch:125%;font-weight:850;font-size:20px;letter-spacing:-.03em}
+.add-opt b{font-family:var(--display);font-stretch:112%;font-weight:750;font-size:15px}
+.add-opt .ico:last-child{color:var(--muted)}
+.add-opt:disabled{opacity:.5}
+.cd .ico{flex:none}
+.cal-open{padding:0}
+.det-top{display:flex;align-items:flex-start;justify-content:space-between;padding:22px 22px 0}
+.det-top .h2{margin-top:2px}
+.det + .det{border-top:1px solid var(--line)}
+.det .sess-head{padding:18px 22px 16px}
+.det .sess-name{font-family:var(--display);font-stretch:115%;font-weight:800;font-size:18px;line-height:1.1}
+.det .big{font-size:76px}
+.det small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.sess-head{display:flex;align-items:flex-end;gap:14px;padding:22px 22px 18px}
+.rows{padding:0 22px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid var(--line);font-size:14px}
+.row span:first-child{color:var(--muted);text-transform:lowercase}
+.row span:last-child{font-family:var(--display);font-stretch:110%;font-weight:700;font-size:13px;white-space:nowrap;text-align:right}
+.acts{display:flex;gap:8px;padding:14px 22px 22px}
+.acts button{padding:10px 20px;border-radius:999px;background:var(--soft);font-size:13px;font-weight:600}
+.acts .del{color:var(--red)}
+
+/* Progreso */
+.field-label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:6px}
+.select{position:relative}
+.select select{width:100%;height:52px;-webkit-appearance:none;appearance:none;border:0;border-radius:999px;background:#fff;box-shadow:var(--shadow);
+  padding:0 48px 0 20px;font:inherit;font-size:15px;font-weight:500;color:var(--ink)}
+.select svg{position:absolute;right:18px;top:50%;transform:translateY(-50%) rotate(90deg);color:var(--muted);pointer-events:none}
+.prog{margin-top:14px;border-radius:32px;overflow:hidden}
+.prog-head{padding:22px 22px 6px}
+.prog-value{display:flex;align-items:flex-end;gap:10px;margin-top:8px}
+.prog-value .big{font-size:72px;line-height:.85}
+.prog-value b{font-family:var(--display);font-stretch:115%;font-weight:800;font-size:20px;padding-bottom:4px}
+.delta{display:inline-block;margin-top:14px;padding:6px 12px;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;font-weight:600}
+.chart{padding:8px 16px 4px}
+.chart svg{width:100%;height:auto;display:block}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:16px 16px 18px;background:var(--soft)}
+.stats div{text-align:center;font-size:12px;color:var(--muted)}
+.stats strong{display:block;font-family:var(--display);font-stretch:115%;font-weight:800;font-size:22px;letter-spacing:-.02em;color:#3A3A38;margin-bottom:2px}
+.cal-body.from-right{animation:inR .3s cubic-bezier(.32,.72,0,1)}
+.cal-body.from-left{animation:inL .3s cubic-bezier(.32,.72,0,1)}
+#calCard{overflow:hidden}
+.pswipe.from-right{animation:inR .3s cubic-bezier(.32,.72,0,1)}
+.pswipe.from-left{animation:inL .3s cubic-bezier(.32,.72,0,1)}
+@keyframes inR{from{transform:translateX(40px);opacity:0}}
+@keyframes inL{from{transform:translateX(-40px);opacity:0}}
+.pchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pchip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:72px;border-radius:22px;background:#fff;box-shadow:var(--shadow);color:var(--ink)}
+.pchip em{font-style:normal;font-family:var(--display);font-stretch:115%;font-weight:800;font-size:13px}
+.pchip[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 10px 24px rgba(20,20,18,.2)}
+.pday{display:flex;align-items:baseline;gap:10px;margin:22px 2px 12px}
+.pday-name{font-family:var(--display);font-stretch:115%;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.pex{padding:18px;border-radius:26px;margin-bottom:10px}
+.pex-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pex h3{font-family:var(--display);font-stretch:112%;font-weight:750;font-size:15px;line-height:1.2;letter-spacing:-.01em;text-transform:lowercase}
+.pex-val{display:flex;align-items:baseline;gap:4px;flex:none}
+.pex-val span{font-family:var(--display);font-stretch:125%;font-weight:850;font-size:30px;line-height:.9;letter-spacing:-.03em}
+.pex-val b{font-family:var(--display);font-stretch:115%;font-weight:800;font-size:13px}
+.spark{display:block;width:100%;height:auto;margin:14px 0 12px}
+.spark-one{display:flex;align-items:center;font-size:12px;color:var(--muted);height:auto;margin:10px 0}
+.pex-foot{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pex-foot .delta{margin:0;padding:5px 10px}
+.delta.flat{background:var(--soft);color:var(--ink)}
+.delta.neg{background:var(--soft);color:var(--red)}
+.pex-empty{font-size:13px;color:var(--muted);margin-top:8px}
+.empty{color:var(--muted);text-align:center;padding:40px 12px}
+
+/* Toast y confirmación */
+.toast{position:fixed;left:50%;bottom:calc(76px + var(--bot));z-index:30;transform:translate(-50%,8px);padding:11px 18px;border-radius:999px;
+  background:var(--ink);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;
+  box-shadow:0 12px 30px rgba(20,20,18,.25);transition:opacity .2s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;
+  padding:0 12px calc(12px + var(--safe-b));background:rgba(20,20,18,.32);animation:fade .2s}
+.sheet-box{width:100%;max-width:440px;background:#fff;border-radius:32px;padding:24px 20px 16px;box-shadow:0 20px 60px rgba(20,20,18,.25);animation:up .35s cubic-bezier(.32,.72,0,1)}
+.sheet-box p{margin:0 0 20px;font-family:var(--display);font-stretch:112%;font-weight:750;font-size:17px;line-height:1.3;letter-spacing:-.01em}
+.sheet-actions{display:grid;gap:8px}
+.sheet-actions button{height:54px;border-radius:999px;font-family:var(--display);font-stretch:112%;font-weight:750;font-size:15px;text-align:center}
+.sheet-ok{background:var(--red);color:#fff}
+.sheet-cancel{background:var(--soft)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@keyframes fade{from{background:rgba(20,20,18,0)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<form id="pin" hidden autocomplete="off">
-  <div class="wordmark">gymrat</div>
-  <p class="sub">introduce tu PIN. solo se pide la primera vez.</p>
-  <label for="pinInput">PIN</label>
-  <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" required>
-  <button type="submit">entrar</button>
-  <p class="err" id="err" role="alert"></p>
+<main id="app"></main>
+<form id="pinForm" class="pin-screen" hidden autocomplete="off">
+  <div class="pin-word">gymrat</div>
+  <p class="pin-sub">introduce tu PIN. solo se pide la primera vez.</p>
+  <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN" required>
+  <button type="submit" class="press">entrar</button>
+  <p class="pin-err" id="pinErr" role="alert"></p>
 </form>
-<p class="setup" id="setup" hidden>Falta pegar la URL de la app en <code>APP_URL</code>, dentro de index.html.</p>
-<iframe id="app" title="GymRat" hidden></iframe>
-<div id="probe"></div>
+<div class="edge edge-bottom" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-// URL de la app de Apps Script (la que termina en /exec)
-const APP_URL = "https://script.google.com/macros/s/AKfycbzxeTj4UHEYUX-dAwlOHHAzTYybl2YRL_NUpjDxapdEkb_FE-ZvmLI5PCQumL2aJPx8/exec";
-
-const KEY = "gymrat-pin";
-const form = document.getElementById("pin"), input = document.getElementById("pinInput");
-const err = document.getElementById("err"), frame = document.getElementById("app");
-
-function getPin(){ try{ return localStorage.getItem(KEY) || ""; }catch(e){ return ""; } }
-function setPin(v){ try{ v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); }catch(e){} }
-
-function openApp(pin){
-  form.hidden = true;
-  // Márgenes de la barra de estado y de la barra de inicio del iPhone: se los pasamos a la app
-  const ps = getComputedStyle(document.getElementById("probe"));
-  const app = isHomeApp(), notch = Math.max(screen.width, screen.height) >= 812;
-  let sb = parseFloat(ps.paddingBottom) || 0, st = parseFloat(ps.paddingTop) || 0;
-  // Si iOS no nos da los márgenes, usamos los de un iPhone con isla/notch
-  if (app && notch){ if (!st) st = 59; if (!sb) sb = 34; }
-  frame.src = APP_URL + (APP_URL.includes("?") ? "&" : "?") + "k=" + encodeURIComponent(pin) + "&sb=" + Math.round(sb) + "&st=" + Math.round(st);
-  frame.hidden = false;
-  fitFrame();
+const ROUTINE = [
+  {id:"d3", emoji:"💪", title:"Torso tirón", color:"var(--day)", ex:[
+    {n:"Jalón al pecho, agarre ligeramente abierto",s:4,r:8},{n:"Remo con barra en máquina",s:4,r:8},
+    {n:"Elevaciones laterales con mancuernas",s:3,r:10},{n:"Y-Raise",s:3,r:10},{n:"Face pull",s:3,r:10},
+    {n:"Abdominales",s:3,r:10},{n:"Estiramientos",s:0,r:0}]},
+  {id:"d2", emoji:"🦵", title:"Pierna anterior", color:"var(--day)", ex:[
+    {n:"Prensa inclinada",s:4,r:8},{n:"Abducción de cadera",s:3,r:10},{n:"Gemelos",s:3,r:10},
+    {n:"Extensión de cuádriceps",s:4,r:8},{n:"Abdominales",s:3,r:10},{n:"Estiramientos",s:0,r:0}]},
+  {id:"d1", emoji:"💪", title:"Torso empuje", color:"var(--day)", ex:[
+    {n:"Press de hombro en máquina",s:4,r:8},{n:"Press inclinado de pecho en máquina",s:4,r:8},
+    {n:"Elevaciones laterales con mancuernas",s:3,r:10},{n:"Aperturas de pecho en máquina/poleas",s:3,r:10},
+    {n:"Fondos",s:3,r:10},{n:"Abdominales",s:3,r:10},{n:"Estiramientos",s:0,r:0}]},
+  {id:"d4", emoji:"🦵", title:"Pierna posterior", color:"var(--day)", ex:[
+    {n:"Curl femoral",s:4,r:8},{n:"Aducción de cadera",s:3,r:10},{n:"Gemelos",s:3,r:10},
+    {n:"Peso muerto con barra",s:4,r:8},{n:"Abdominales",s:3,r:10},{n:"Estiramientos",s:0,r:0}]}
+];
+// Nombres antiguos que ahora son el mismo ejercicio: sus registros se comparten
+const ALIASES = {"Elevaciones laterales de hombro":"Elevaciones laterales con mancuernas"};
+function normSets(obj){
+  const out = {};
+  for (const [k, v] of Object.entries(obj || {})){
+    const n = ALIASES[k] || k;
+    out[n] = out[n] ? out[n].map((x, i) => x ?? (v[i] ?? null)) : v;
+  }
+  return out;
 }
-function isHomeApp(){ return navigator.standalone === true || matchMedia("(display-mode: standalone)").matches; }
-// En el iPhone, como app de inicio, iOS calcula el alto sin la barra de estado: forzamos la pantalla entera
-function fitFrame(){
-  if (!isHomeApp()) return;
-  const portrait = innerHeight >= innerWidth;
-  const full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-  frame.style.height = Math.max(innerHeight, full) + "px";
-}
-addEventListener("resize", fitFrame);
-addEventListener("orientationchange", () => setTimeout(fitFrame, 300));
-function askPin(message){
-  frame.hidden = true; frame.removeAttribute("src");
-  err.textContent = message || "";
-  form.hidden = false; input.value = ""; input.focus();
+const normSession = s => s ? {...s, sets:normSets(s.sets), done:normSets(s.done)} : s;
+const normAll = list => (list || []).map(normSession);
+const dayById = id => ROUTINE.find(d => d.id === id);
+
+// ---------- Estado ----------
+const S = {view:"home", tab:"history", dayId:null, sessions:[], mode:"loading", ready:false, progressEx:null, draft:null, autosave:null};
+
+// ---------- Almacenamiento (Google Sheets) ----------
+const LS_CACHE = "gym-cache", LS_DRAFT = "gym-draft";
+function lsGet(k, fb){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+// ---------- Conexión con la API (Apps Script) ----------
+// URL de la implementación de Apps Script (termina en /exec)
+const API_URL = "https://script.google.com/macros/s/AKfycbzxeTj4UHEYUX-dAwlOHHAzTYybl2YRL_NUpjDxapdEkb_FE-ZvmLI5PCQumL2aJPx8/exec";
+const LS_PIN = "gymrat-pin", LS_OUTBOX = "gym-outbox";
+const getPin = () => { try{ return localStorage.getItem(LS_PIN) || ""; }catch(e){ return ""; } };
+function setPin(v){ try{ v ? localStorage.setItem(LS_PIN, v) : localStorage.removeItem(LS_PIN); }catch(e){} }
+
+class PinError extends Error {}
+// Llama a una función de Code.gs. Texto plano para que el navegador no pida permisos extra (CORS)
+async function gs(fn, arg){
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 15000);
+  try{
+    const res = await fetch(API_URL, {method:"POST", body:JSON.stringify({pin:getPin(), fn, arg}), signal:ctrl.signal});
+    const out = await res.json();
+    if (!out.ok){
+      if (/PIN/.test(out.error)) throw new PinError(out.error);
+      throw new Error(out.error);
+    }
+    return out.data;
+  } finally { clearTimeout(timer); }
 }
 
-form.addEventListener("submit", e => {
+// Cola de cambios pendientes: se guardan en el móvil y se envían en cuanto hay conexión
+let outbox = lsGet(LS_OUTBOX, []);
+const saveOutbox = () => lsSet(LS_OUTBOX, outbox);
+function applyOp(list, op){
+  const rest = list.filter(s => s.id !== (op.op === "save" ? op.session.id : op.id));
+  return op.op === "save" ? rest.concat([op.session]) : rest;
+}
+// Lo que dice la hoja + lo que aún no ha llegado
+const withPending = list => normAll(outbox.reduce(applyOp, list));
+function setOnline(ok){ S.mode = ok ? "cloud" : "error"; renderStatus(); }
+
+let flushing = null, flushAgain = false;
+function flush(){
+  // Si ya hay un envío en marcha (quizá colgado por mala cobertura), se repite al terminar
+  if (flushing){ flushAgain = true; return flushing; }
+  flushing = (async () => {
+    await 0; // que flushing quede asignado antes de terminar
+    try{
+      let fresh = null;
+      while (outbox.length){
+        const op = outbox[0];
+        fresh = op.op === "save" ? await gs("saveSession", op.payload) : await gs("deleteSession", op.id);
+        outbox.shift(); saveOutbox();
+      }
+      if (fresh){ S.sessions = withPending(fresh); lsSet(LS_CACHE, S.sessions); render(); }
+      setOnline(true);
+    }catch(e){ handleNetError(e); }
+    finally{ flushing = null; if (flushAgain && outbox.length){ flushAgain = false; setTimeout(flush, 0); } flushAgain = false; }
+  })();
+  return flushing;
+}
+function handleNetError(e){
+  if (e instanceof PinError){ setPin(""); askPin("PIN incorrecto. Vuelve a intentarlo."); }
+  setOnline(false);
+}
+
+async function initStore(){
+  S.sessions = withPending(lsGet(LS_CACHE, []));
+  S.draft = normSession(lsGet(LS_DRAFT, null));
+  S.ready = true; render();
+  if (!getPin()){ askPin(); return; }
+  try{
+    await flush();
+    const st = await gs("getState");
+    S.sessions = withPending(st.sessions);
+    lsSet(LS_CACHE, S.sessions);
+    // Nos quedamos con el borrador más reciente (el de este móvil o el guardado en la hoja)
+    const local = S.draft, remote = normSession(st.draft);
+    const newest = (local && remote) ? ((local.updatedAt || 0) >= (remote.updatedAt || 0) ? local : remote) : (local || remote);
+    S.draft = newest || null;
+    // Si ese entrenamiento ya se guardó (por ejemplo, desde otro dispositivo), el borrador sobra
+    if (S.draft && !S.draft.editing && S.sessions.some(s => s.id === S.draft.id)) S.draft = null;
+    if (S.draft){ lsSet(LS_DRAFT, S.draft); if (S.draft !== remote) pushDraft(); }
+    else lsDel(LS_DRAFT);
+    setOnline(true);
+  }catch(e){ handleNetError(e); }
+  render();
+}
+
+// ---------- PIN ----------
+const pinForm = document.getElementById("pinForm"), pinInput = document.getElementById("pinInput");
+function askPin(msg){
+  document.getElementById("pinErr").textContent = msg || "";
+  pinForm.hidden = false; pinInput.value = ""; setTimeout(() => pinInput.focus(), 50);
+}
+pinForm.addEventListener("submit", e => {
   e.preventDefault();
-  const v = input.value.trim();
-  if (!v) return;
-  setPin(v); openApp(v);
+  const v = pinInput.value.trim(); if (!v) return;
+  setPin(v); pinForm.hidden = true; pinInput.blur(); initStore();
 });
 
-// Si la app responde que el PIN no vale, se borra y se vuelve a pedir
-window.addEventListener("message", e => {
-  if (e.data && e.data.gymrat === "pin-error"){
-    setPin("");
-    askPin(/sin configurar/.test(e.data.msg || "") ? "Aún no has configurado el PIN en Apps Script." : "PIN incorrecto. Vuelve a intentarlo.");
+// Reintentos: al recuperar la conexión, al volver a la app y cada 30 s si queda algo pendiente
+addEventListener("online", () => { if (getPin()) { flush(); if (S.draft) pushDraft(); } });
+addEventListener("offline", () => setOnline(false));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && getPin() && (outbox.length || S.mode !== "cloud")) initStore(); });
+setInterval(() => { if (outbox.length && getPin()) flush(); }, 30000);
+
+// ---------- Autoguardado del entrenamiento en curso ----------
+let draftTimer = null, draftSeq = 0;
+function setAutosave(state){
+  S.autosave = state;
+  renderStatus();
+}
+function autosaveText(){
+  return {saving:"Guardando…", saved:"Guardado", error:"Sin conexión"}[S.autosave] || "";
+}
+function persistDraft(){
+  if (!S.draft) return;
+  S.draft.updatedAt = Date.now();
+  lsSet(LS_DRAFT, S.draft);
+  setAutosave("saving");
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(pushDraft, 1200);
+}
+async function pushDraft(){
+  clearTimeout(draftTimer); draftTimer = null;
+  if (!S.draft) return;
+  const seq = ++draftSeq;
+  try{ await gs("saveDraft", S.draft); if (seq === draftSeq) setAutosave("saved"); setOnline(true); }
+  catch(e){ if (seq === draftSeq) setAutosave("error"); handleNetError(e); }
+}
+function clearDraft(){
+  clearTimeout(draftTimer); draftTimer = null; draftSeq++;
+  S.draft = null; S.autosave = null; lsDel(LS_DRAFT);
+  gs("saveDraft", null).catch(() => {});
+}
+// Al salir de la app o cambiar de pestaña, guarda lo pendiente al momento
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && draftTimer) pushDraft(); });
+
+// Guardar y borrar: se aplican al momento en el móvil y se envían a la hoja (ahora o cuando haya conexión).
+// Devuelven true si ya ha llegado a la hoja.
+function queue(op){
+  outbox.push(op); saveOutbox();
+  S.sessions = normAll(applyOp(S.sessions, op)); lsSet(LS_CACHE, S.sessions);
+  return flush().then(() => !outbox.length);
+}
+function saveSession(sess){
+  // Filas en el orden de la rutina: una por serie con peso, y una por estiramientos hechos
+  const d = dayById(sess.day), rows = [], sets = {};
+  for (const e of d.ex){
+    if (!e.s){ if (sess.done[e.n]) rows.push([e.n, "", "", "Hecho"]); continue; }
+    (sess.sets[e.n] || []).forEach((v, k) => { if (v !== null && v !== "" && !isNaN(v)){ rows.push([e.n, k + 1, Number(v), ""]); (sets[e.n] = sets[e.n] || [])[k] = Number(v); } });
+  }
+  for (const n in sets) for (let k = 0; k < sets[n].length; k++) if (sets[n][k] === undefined) sets[n][k] = null;
+  if (!rows.length) rows.push(["", "", "", "Manual"]);
+  const done = {}; for (const n in sess.done) if (sess.done[n]) done[n] = true;
+  return queue({op:"save",
+    session:{id:sess.id, day:sess.day, date:sess.date, ts:sess.ts, sets, done},
+    payload:{id:sess.id, day:sess.day, dayLabel:dayNum(d.id) + " · " + d.title, date:sess.date, ts:sess.ts, rows}});
+}
+function deleteSession(id){ return queue({op:"delete", id}); }
+// Sin conexión, lo guardado se queda en el móvil y se envía solo después
+const savedMsg = base => navigator.onLine ? base : base + " en el móvil · se enviará al volver la conexión";
+
+// ---------- Utilidades ----------
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const fmtDate = iso => new Date(iso + "T12:00:00").toLocaleDateString("es-ES", {weekday:"short", day:"numeric", month:"short"});
+const fmtKg = v => (v === null || v === undefined || v === "") ? "—" : String(v).replace(".", ",");
+const sorted = () => [...S.sessions].sort((a,b) => (b.date + b.ts).localeCompare(a.date + a.ts));
+function lastFor(exName, excludeId){
+  for (const s of sorted()){
+    if (s.id === excludeId) continue;
+    const w = s.sets && s.sets[exName];
+    if (w && w.some(v => v !== null && v !== "")) return {date:s.date, sets:w};
+  }
+  return null;
+}
+const lastDoneDay = id => sorted().find(s => s.day === id);
+function askConfirm(msg, okLabel){
+  return new Promise(resolve => {
+    const wrap = document.createElement("div");
+    wrap.className = "sheet";
+    wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-modal", "true");
+    wrap.innerHTML = `<div class="sheet-box"><p>${esc(msg)}</p><div class="sheet-actions">
+      <button class="sheet-ok">${esc(okLabel)}</button><button class="sheet-cancel">Cancelar</button></div></div>`;
+    const done = v => { wrap.remove(); document.removeEventListener("keydown", onKey); resolve(v); };
+    const onKey = e => { if (e.key === "Escape") done(false); };
+    wrap.addEventListener("click", e => {
+      e.stopPropagation();
+      if (e.target.closest(".sheet-ok")) done(true);
+      else if (e.target.closest(".sheet-cancel") || e.target === wrap) done(false);
+    });
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(wrap);
+    wrap.querySelector(".sheet-cancel").focus();
+  });
+}
+function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200); }
+
+// ---------- Vistas ----------
+const svg = (d, w = 18, extra = "") => `<svg class="ico" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
+const IC = {
+  back:svg('<path d="M15 6l-6 6 6 6"/>', 20),
+  chev:svg('<path d="M9 6l6 6-6 6"/>'),
+  go:svg('<path d="M7 17L17 7M9 7h8v8"/>', 22),
+  close:svg('<path d="M6 6l12 12M18 6L6 18"/>', 18),
+  check:`<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+  flame:`<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.8 3.2 4.6 5.4 4.6 10a4.6 4.6 0 0 1-9.2 0c0-2 1-3.4 2-4.4.1 1.6.9 2.6 1.8 2.8C11.4 8.2 11 5 12 2z"/></svg>`,
+  train:svg('<path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"/>'),
+  log:svg('<path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/>'),
+  stretch:svg('<path d="M12 5a1.6 1.6 0 1 0 0 .01M5 20l4-7 3 2 3-2 4 7M7 11l5-3 5 3"/>', 20)
+};
+// Iconos geométricos de cada día
+// Iconos de Material Symbols (Rounded): manos para el tren superior, pies para el inferior
+const DAY_ICONS = {d3:"front_hand", d1:"wrist", d2:"steps", d4:"barefoot"};
+function dayIcon(id, size = 38, dark = false){
+  return `<span class="ico msym${dark ? " inv" : ""}" style="font-size:${size}px" aria-hidden="true">${DAY_ICONS[id]}</span>`;
+}
+const dayNum = id => String(ROUTINE.findIndex(d => d.id === id) + 1).padStart(2, "0");
+const lc = s => esc(String(s).toLowerCase());
+const fmtShort = iso => fmtDate(iso).replace(/[,.]/g, "");
+const isoOf = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0,10); };
+
+function render(){
+  const app = document.getElementById("app");
+  if (S.view === "session") app.innerHTML = viewSession();
+  else app.innerHTML = (S.view === "home" ? viewHome() : viewLog()) + nav();
+  document.body.dataset.view = S.view;
+  renderStatus();
+  setupWeekTrack();
+}
+
+function nav(){
+  return `<nav class="nav" aria-label="Secciones">
+    <button class="press" data-go="home" aria-current="${S.view==="home"}">${IC.train}entrenar</button>
+    <button class="press" data-go="log" aria-current="${S.view==="log"}">${IC.log}seguimiento</button></nav>`;
+}
+
+// Día que toca: el que está en curso o el siguiente al último entrenado
+function featuredDay(){
+  if (S.draft) return S.draft.day;
+  return plan().find(x => x.type === "train").day;
+}
+
+// ---------- Planificación: entreno, entreno, descanso ----------
+// A partir de hoy (o de mañana si hoy ya está hecho/en curso) reparte los siguientes días:
+// si llevas 2 o más días seguidos entrenando, el siguiente es descanso; si no, toca el siguiente de la rotación.
+// ---------- Vueltas: los 4 entrenos se completan antes de repetir ----------
+// Recorre el historial en orden: cada entreno se suma a la vuelta actual; si ya estaba en ella
+// (o la vuelta tenía los 4), empieza una vuelta nueva. Los siguientes entrenos son los que
+// faltan en la vuelta actual, en el orden de la rutina a partir del último que hiciste.
+function trainingQueue(n){
+  const ids = ROUTINE.map(d => d.id), N = ids.length;
+  const hist = sorted().slice().reverse().map(s => s.day);
+  if (S.draft && !S.draft.editing) hist.push(S.draft.day);
+  let cycle = new Set();
+  hist.forEach(d => { if (cycle.has(d) || cycle.size === N) cycle = new Set(); cycle.add(d); });
+  let last = hist[hist.length - 1];
+  const out = [];
+  while (out.length < n){
+    if (cycle.size === N) cycle = new Set();
+    const start = last ? (ids.indexOf(last) + 1) % N : 0;
+    let pick = ids[start];
+    for (let k = 0; k < N; k++){ const d = ids[(start + k) % N]; if (!cycle.has(d)){ pick = d; break; } }
+    out.push(pick); cycle.add(pick); last = pick;
+  }
+  return out;
+}
+
+function plan(days = 14){
+  const t = today(), DAY = 864e5;
+  const trained = new Set(S.sessions.map(s => s.date));
+  if (S.draft && !S.draft.editing) trained.add(t);
+  const base = new Date(t + "T12:00:00");
+  const start = trained.has(t) ? 1 : 0;
+  // Días seguidos entrenados justo antes del primer día a planificar
+  let streak = 0;
+  for (let k = start - 1; trained.has(isoOf(new Date(base.getTime() + k * DAY))); k--) streak++;
+  // Próximos entrenos: primero se completa la vuelta actual con los que faltan
+  const queue = trainingQueue(days);
+  const out = [];
+  for (let k = start; k < start + days; k++){
+    const iso = isoOf(new Date(base.getTime() + k * DAY));
+    if (streak >= 2){ out.push({iso, type:"rest"}); streak = 0; }
+    else { out.push({iso, type:"train", day:queue.shift()}); streak++; }
+  }
+  return out;
+}
+const WEEKDAYS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+function whenLabel(iso){
+  const t = today(), tm = isoOf(new Date(new Date(t + "T12:00:00").getTime() + 864e5));
+  if (iso === t) return "hoy";
+  if (iso === tm) return "mañana";
+  return "el " + WEEKDAYS[new Date(iso + "T12:00:00").getDay()];
+}
+
+// Celdas de una semana: offset -1 = anterior, 0 = actual, 1 = siguiente
+function weekPage(offset){
+  const now = new Date(); now.setHours(12,0,0,0);
+  const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7) + offset * 7);
+  const t = today();
+  const byDate = {};
+  sorted().slice().reverse().forEach(s => { byDate[s.date] = s.day; });
+  const p = plan(), byPlan = {};
+  p.forEach(x => { byPlan[x.iso] = x; });
+  const next = p.find(x => x.type === "train");
+  const live = S.draft && !S.draft.editing ? S.draft.day : null;
+  let count = 0;
+  // Descanso: mismo hueco que los entrenos (número invisible + icono a la misma altura)
+  const moon = `<em class="ghost">00</em><span class="ico msym" style="font-size:22px" aria-hidden="true">bedtime</span>`;
+  const cells = "LMXJVSD".split("").map((l, i) => {
+    const d = new Date(monday); d.setDate(monday.getDate() + i);
+    const iso = isoOf(d), done = byDate[iso], pl = byPlan[iso];
+    let cls = "", inner = "", title = l;
+    if (done){ cls = "done"; count++; inner = `<em>${dayNum(done)}</em>${dayIcon(done, 22, true)}`; title = `${l}: ${dayById(done).title}`; }
+    else if (iso === t && live){ cls = "plan next"; inner = `<em>${dayNum(live)}</em>${dayIcon(live, 22)}`; title = `${l}: en curso, ${dayById(live).title}`; }
+    else if (pl && pl.type === "train"){ cls = "plan" + (pl === next ? " next" : ""); inner = `<em>${dayNum(pl.day)}</em>${dayIcon(pl.day, 22)}`; title = `${l}: ${dayById(pl.day).title}`; }
+    else if (pl && pl.type === "rest"){ cls = "rest"; inner = moon; title = `${l}: descanso`; }
+    return `<div class="wd ${cls}${iso === t ? " today" : ""}" title="${esc(title)}"><i>${inner}</i><b>${l}</b></div>`;
+  }).join("");
+  const sun = new Date(monday); sun.setDate(monday.getDate() + 6);
+  const range = `${monday.getDate()} ${monday.toLocaleDateString("es-ES",{month:"short"}).replace(".","")} – ${sun.getDate()} ${sun.toLocaleDateString("es-ES",{month:"short"}).replace(".","")}`;
+  const name = ["semana pasada","esta semana","semana que viene"][offset + 1];
+  return `<div class="week-page" role="group" aria-label="${name}">
+    <div class="week-head"><div><h2 class="h2">${name}</h2><small class="week-range">${range}</small></div>
+      <div class="streak" aria-label="${count} entrenamientos">${IC.flame}${count}</div></div>
+    <div class="week-grid">${cells}</div></div>`;
+}
+
+function weekStrip(){
+  const p = plan(), next = p.find(x => x.type === "train");
+  const live = S.draft && !S.draft.editing ? S.draft.day : null;
+  const nextLine = live
+    ? `<span class="week-next-name">${dayNum(live)} · ${lc(dayById(live).title)}</span><span class="week-when">en curso</span>`
+    : `<span class="week-next-name">${dayNum(next.day)} · ${lc(dayById(next.day).title)}</span><span class="week-when">${whenLabel(next.iso)}</span>`;
+  const page = 1;
+  return `<section class="week card">
+    <div class="week-track" id="weekTrack">${[-1,0,1].map(weekPage).join("")}</div>
+    <div class="week-foot">
+      <div class="week-dots" aria-hidden="true">${[0,1,2].map(i => `<span class="${i === page ? "on" : ""}"></span>`).join("")}</div>
+</div>
+    <div class="week-next"><span class="eyebrow">próximo</span>${nextLine}</div></section>`;
+}
+// Abre siempre en la semana actual y actualiza los puntos al deslizar
+function setupWeekTrack(){
+  const tr = document.getElementById("weekTrack");
+  if (!tr) return;
+  const page = 1; S.weekPage = 1;
+  tr.style.scrollBehavior = "auto";
+  tr.scrollLeft = page * tr.clientWidth;
+  tr.style.scrollBehavior = "";
+  let raf;
+  tr.addEventListener("scroll", () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const i = Math.round(tr.scrollLeft / tr.clientWidth);
+      if (i !== S.weekPage){
+        S.weekPage = i;
+        tr.parentElement.querySelectorAll(".week-dots span").forEach((d, k) => d.classList.toggle("on", k === i));
+      }
+    });
+  }, {passive:true});
+}
+
+// Tres escenarios para la tarjeta de arriba: en curso, completado hoy o toca hoy
+function heroState(){
+  if (S.draft) return {kind:"progress", day:S.draft.day};
+  const done = sorted().find(s => s.date === today());
+  if (done) return {kind:"done", day:done.day};
+  const p = plan(), first = p.find(x => x.type === "train");
+  if (p[0].type === "rest") return {kind:"rest", day:first.day, when:whenLabel(first.iso)};
+  return {kind:"todo", day:first.day};
+}
+
+function viewHome(){
+  const st = heroState(), fid = st.day, fd = dayById(fid);
+  const cfg = {
+    progress:{badge:"en curso", foot:S.draft && S.draft.editing ? "continuar edición" : "continuar", attr:`data-start="${fid}"`, icon:IC.go},
+    todo:{badge:"hoy toca", foot:"empezar", attr:`data-start="${fid}"`, icon:IC.go},
+    done:{badge:"completado", foot:"entreno de hoy guardado", attr:`data-go="log"`, icon:IC.check},
+    rest:{badge:"hoy descanso", foot:`${st.when || ""} toca · empezar igualmente`, attr:`data-start="${fid}"`, icon:IC.go}
+  }[st.kind];
+  const others = ROUTINE.filter(d => d.id !== fid).map(d => {
+    const last = lastDoneDay(d.id);
+    return `<button class="mini card press" data-start="${d.id}">${dayIcon(d.id, 30)}
+      <div><div class="mini-num">${dayNum(d.id)}</div><div class="mini-name">${lc(d.title)}</div>
+      <small>${last ? fmtShort(last.date) : "sin registros"}</small></div></button>`;
+  }).join("");
+  return `<div class="top"><div class="wordmark">gymrat</div>${statusEl()}</div>
+    <button class="hero press hero-${st.kind}" ${cfg.attr}>
+      <div class="hero-top"><span class="badge">${cfg.badge}</span><span style="color:#fff">${dayIcon(fid, 40, true)}</span></div>
+      <div class="hero-title"><div class="big">${dayNum(fid)}</div><div class="hero-name">${lc(fd.title).replace(" ", "<br>")}</div></div>
+      <div class="hero-foot"><span>${cfg.foot}</span><span class="go">${cfg.icon}</span></div></button>
+    ${weekStrip()}
+    <div class="section-label">otros días</div>
+    <div class="others">${others}</div>`;
+}
+
+const statusEl = () => `<span class="pill status" data-status role="status" aria-live="polite"></span>`;
+function renderStatus(){
+  // Mientras conecta no se muestra nada; después, online u offline
+  let cls = "", txt = "";
+  if (S.ready){
+    const offline = S.mode !== "cloud" || (S.view === "session" && S.autosave === "error");
+    cls = offline ? "warn" : "ok"; txt = offline ? "offline" : "online";
+  }
+  document.querySelectorAll("[data-status]").forEach(el => { el.className = "pill status " + cls; el.textContent = txt; });
+}
+
+function viewSession(){
+  const d = dayById(S.draft.day);
+  return `<div class="bar">
+      <button class="back card press" data-exit aria-label="Volver">${IC.back}</button>
+      <span class="spacer"></span>${statusEl()}<span class="pill">${fmtShort(S.draft.editing ? S.draft.date : today())}</span></div>
+    <div class="session-title"><div class="big">${dayNum(d.id)}</div><h1>${lc(d.title).replace(" ", "<br>")}</h1></div>
+    ${d.ex.map((e, i) => {
+      if (!e.s) return `<div class="stretch card"><span>${IC.stretch}</span>no te olvides de estirar</div>`;
+      const last = lastFor(e.n, S.draft.id);
+      const cur = S.draft.sets[e.n] || [];
+      return `<section class="ex card">
+        <div class="ex-head"><h3>${esc(e.n)}</h3><span class="target">${e.s}×${e.r}</span></div>
+        <div class="last num">${last ? `última vez: ${last.sets.map(fmtKg).join(" · ")} kg` : "sin registros anteriores"}</div>
+        <div class="sets">${Array.from({length:e.s}, (_, k) => {
+          const v = cur[k];
+          const has = v !== null && v !== undefined && v !== "";
+          return `<div class="set"><label for="s${i}_${k}" aria-hidden="true">S${k+1}</label>
+          <input id="s${i}_${k}" type="text" inputmode="decimal" autocomplete="off" class="${has ? "filled" : ""}" data-ex="${i}" data-set="${k}"
+            aria-label="${esc(e.n)}, serie ${k+1}, peso en kg" value="${has ? fmtKg(v) : ""}" placeholder="${last && last.sets[k] != null ? fmtKg(last.sets[k]) : ""}"></div>`;
+        }).join("")}</div></section>`;
+    }).join("")}
+    <button class="discard" data-discard>${S.draft.editing ? "descartar cambios" : "eliminar entrenamiento en curso"}</button>
+    <button class="save press" data-save>${S.draft.editing ? "guardar cambios" : "guardar entrenamiento"}</button>`;
+}
+
+// ---------- Historial: calendario mensual ----------
+function sessionDetail(s){
+  const d = dayById(s.day);
+  const exs = d.ex.filter(e => e.s);
+  const series = exs.reduce((n, e) => n + (s.sets[e.n] || []).filter(v => v !== null && v !== "").length, 0);
+  const rows = exs.map(e => {
+    const w = (s.sets[e.n] || []).filter(v => v !== null && v !== "");
+    return `<div class="row"><span>${esc(e.n)}</span><span class="num">${w.length ? w.map(fmtKg).join(" · ") + " kg" : "—"}</span></div>`;
+  }).join("");
+  return `<div class="det">
+    <div class="sess-head"><div class="big num">${series}</div><div style="flex:1;padding-bottom:2px"><div class="sess-name">series</div>
+      <small>${dayNum(d.id)} · ${lc(d.title)}</small></div>${dayIcon(d.id, 40)}</div>
+    <div class="rows">${rows}</div>
+    <div class="acts"><button data-edit="${s.id}">editar</button><button class="del" data-del="${s.id}">borrar</button></div></div>`;
+}
+
+// Pesos de la última sesión de ese mismo entreno (anterior a la fecha si la hay), ejercicio a ejercicio
+function lastSetsOfDay(dayId, iso){
+  const all = sorted().filter(s => s.day === dayId);
+  const before = all.filter(s => s.date < iso);
+  const pool = before.length ? before : all;
+  const sets = {};
+  for (const e of dayById(dayId).ex){
+    if (!e.s) continue;
+    const src = pool.find(s => (s.sets[e.n] || []).some(v => v !== null && v !== ""));
+    if (src) sets[e.n] = Array.from({length:e.s}, (_, k) => src.sets[e.n][k] ?? null);
+  }
+  return sets;
+}
+
+function historyCalendar(list){
+  const byDate = {};
+  list.slice().reverse().forEach(s => { (byDate[s.date] = byDate[s.date] || []).push(s); });
+  // Vista de detalle: la misma tarjeta muestra el entreno del día tocado, con una X para volver
+  if (S.histOpen && byDate[S.histOpen]){
+    const sel = byDate[S.histOpen].slice().reverse();
+    return `<section class="cal card cal-open">
+      <div class="det-top"><div><div class="eyebrow">entreno del</div><h2 class="h2">${fmtShort(S.histOpen)}</h2></div>
+        <button class="cal-nav" data-hclose aria-label="Cerrar y volver al calendario">${IC.close}</button></div>
+      ${sel.map(sessionDetail).join("")}</section>`;
+  }
+  // Vista de añadir: elegir qué entreno se hizo ese día
+  if (S.histAdd){
+    const opts = ROUTINE.map(d => `<button class="add-opt press" data-addday="${d.id}">${dayIcon(d.id, 30)}
+        <span><em>${dayNum(d.id)}</em><b>${lc(d.title)}</b></span>${IC.chev}</button>`).join("");
+    return `<section class="cal card cal-open">
+      <div class="det-top"><div><div class="eyebrow">añadir entreno</div><h2 class="h2">${fmtShort(S.histAdd)}</h2></div>
+        <button class="cal-nav" data-hclose aria-label="Cerrar y volver al calendario">${IC.close}</button></div>
+      <p class="add-hint">¿qué entrenaste ese día? se guarda con los pesos de tu última sesión de ese entreno; luego puedes cambiarlos con editar.</p>
+      <div class="add-list">${opts}</div></section>`;
+  }
+  S.histOpen = null;
+  if (!S.histMonth) S.histMonth = list[0].date.slice(0, 7);
+  const [y, m] = S.histMonth.split("-").map(Number);
+  const first = new Date(y, m - 1, 1, 12), days = new Date(y, m, 0).getDate();
+  const lead = (first.getDay() + 6) % 7, t = today();
+  const monthName = first.toLocaleDateString("es-ES", {month:"long", year:"numeric"});
+  let cells = "";
+  for (let i = 0; i < lead; i++) cells += `<span></span>`;
+  for (let dd = 1; dd <= days; dd++){
+    const iso = `${y}-${String(m).padStart(2,"0")}-${String(dd).padStart(2,"0")}`;
+    const ss = byDate[iso], last = ss && ss[ss.length - 1];
+    const cls = (ss ? " done" : "") + (iso === t ? " today" : "");
+    cells += ss
+      ? `<button class="cd${cls} press" data-hday="${iso}" aria-label="${dd}: ${esc(dayById(last.day).title)}"><small>${dd}</small>${dayIcon(last.day, 20, true)}</button>`
+      : iso <= t
+        ? `<button class="cd${cls} add press" data-hadd="${iso}" aria-label="${dd}: añadir entreno"><small>${dd}</small></button>`
+        : `<span class="cd${cls}"><small>${dd}</small></span>`;
+  }
+  const monthCount = Object.keys(byDate).filter(k => k.startsWith(S.histMonth)).length;
+  return `<section class="cal card" id="calCard">
+      <div class="cal-head"><button class="cal-nav" data-hmonth="-1" aria-label="Mes anterior">${IC.back}</button>
+        <div class="cal-title"><h2 class="h2">${monthName}</h2><small>${monthCount} ${monthCount === 1 ? "entreno" : "entrenos"}</small></div>
+        <button class="cal-nav" data-hmonth="1" aria-label="Mes siguiente">${IC.chev}</button></div>
+      <div class="cal-body ${S.calDir || ""}"><div class="cal-grid cal-dow">${"LMXJVSD".split("").map(l => `<b>${l}</b>`).join("")}</div>
+      <div class="cal-grid">${cells}</div></div></section>`;
+}
+
+function viewLog(){
+  const head = `<div class="top"><h1 class="page-title">seguimiento</h1>${statusEl()}</div>
+    <div class="seg" role="tablist">
+      <button role="tab" data-tab="history" aria-selected="${S.tab==="history"}">historial</button>
+      <button role="tab" data-tab="progress" aria-selected="${S.tab==="progress"}">progreso</button></div>`;
+  const list = sorted();
+  if (!list.length) return head + `<p class="empty">Cuando guardes tu primer entrenamiento aparecerá aquí.</p>`;
+  if (S.tab === "history") return head + historyCalendar(list);
+  // Progreso: selector de entreno y la evolución de cada uno de sus ejercicios
+  if (!S.progDay) S.progDay = list[0].day;
+  const signed = v => (v > 0 ? "+" : "") + fmtKg(v);
+  const chips = ROUTINE.map(d => `<button class="pchip press" data-pday="${d.id}" aria-pressed="${d.id === S.progDay}">
+      ${dayIcon(d.id, 22, d.id === S.progDay)}<em>${dayNum(d.id)}</em></button>`).join("");
+  const day = dayById(S.progDay);
+  const cards = day.ex.filter(e => e.s).map(e => {
+    const pts = list.slice().reverse().map(s => {
+      const vals = (s.sets[e.n] || []).map(Number).filter(v => !isNaN(v) && v > 0);
+      return vals.length ? {date:s.date, v:Math.max(...vals)} : null;
+    }).filter(Boolean);
+    if (!pts.length) return `<section class="pex card"><div class="pex-head"><h3>${esc(e.n)}</h3></div><p class="pex-empty">sin registros de peso</p></section>`;
+    const first = pts[0], lastP = pts[pts.length - 1], diff = Math.round((lastP.v - first.v) * 100) / 100;
+    return `<section class="pex card">
+      <div class="pex-head"><h3>${esc(e.n)}</h3><div class="pex-val"><span class="num">${fmtKg(lastP.v)}</span><b>kg</b></div></div>
+      ${spark(pts)}
+      <div class="pex-foot"><span class="delta${diff < 0 ? " neg" : diff === 0 ? " flat" : ""}">${signed(diff)} kg</span>
+        <span>desde el ${fmtShort(first.date).replace(/^\S+\s/, "")} · ${pts.length} ${pts.length === 1 ? "sesión" : "sesiones"}</span></div></section>`;
+  }).join("");
+  return head + `<div class="pchips" role="tablist" aria-label="Entreno">${chips}</div>
+    <div class="pswipe ${S.progDir || ""}" id="pswipe"><div class="pday"><span class="eyebrow">${dayNum(day.id)}</span><span class="pday-name">${lc(day.title)}</span></div>
+    ${cards}</div>`;
+}
+
+// Gráfica de cada ejercicio: peso máximo por sesión, con escala y fechas
+// Cambia de mes en el calendario del historial, con animación desde el lado hacia el que vas
+function shiftMonth(step){
+  const [y, m] = S.histMonth.split("-").map(Number), d = new Date(y, m - 1 + step, 1);
+  S.histMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  S.calDir = step > 0 ? "from-right" : "from-left"; render(); S.calDir = "";
+}
+// Deslizar en horizontal sobre la tarjeta del calendario pasa de mes
+(() => {
+  let sx = 0, sy = 0, on = false;
+  document.addEventListener("touchstart", e => {
+    on = S.view === "log" && S.tab === "history" && !S.histOpen && !S.histAdd && !!e.target.closest("#calCard");
+    if (on){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+  }, {passive:true});
+  document.addEventListener("touchend", e => {
+    if (!on) return; on = false;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5){ calSwiped = true; setTimeout(() => { calSwiped = false; }, 350); shiftMonth(dx < 0 ? 1 : -1); }
+  }, {passive:true});
+})();
+let calSwiped = false;
+// Evita que el gesto de deslizar abra además el día sobre el que empezó
+document.addEventListener("click", e => { if (calSwiped){ calSwiped = false; e.stopPropagation(); e.preventDefault(); } }, true);
+
+// Cambia de entreno en progreso; la animación entra por el lado hacia el que vas
+function goProgDay(i, dir){
+  const cur = ROUTINE.findIndex(d => d.id === S.progDay);
+  i = (i + ROUTINE.length) % ROUTINE.length;
+  if (i === cur) return;
+  S.progDir = (dir || (i > cur ? 1 : -1)) > 0 ? "from-right" : "from-left";
+  S.progDay = ROUTINE[i].id; render();
+  S.progDir = "";
+}
+// Deslizar el dedo en horizontal por toda la pantalla de progreso pasa al entreno anterior o siguiente
+(() => {
+  let sx = 0, sy = 0, on = false;
+  document.addEventListener("touchstart", e => {
+    on = S.view === "log" && S.tab === "progress" && !e.target.closest("select,input");
+    if (on){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+  }, {passive:true});
+  document.addEventListener("touchend", e => {
+    if (!on) return; on = false;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5){
+      const cur = ROUTINE.findIndex(d => d.id === S.progDay);
+      goProgDay(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    }
+  }, {passive:true});
+})();
+
+function spark(pts){
+  const W = 300, H = 132, P = {l:28, r:10, t:10, b:22};
+  const n = pts.length - 1;
+  const vs = pts.map(p => p.v), min = Math.min(...vs), max = Math.max(...vs);
+  const span = max - min || 10, step = span <= 10 ? 5 : span <= 30 ? 10 : 20;
+  const lo = Math.floor((min - span * .15) / step) * step, hi = Math.max(Math.ceil((max + span * .15) / step) * step, lo + step);
+  const x = i => n ? P.l + i * (W - P.l - P.r) / n : (P.l + W - P.r) / 2;
+  const y = v => P.t + (hi - v) * (H - P.t - P.b) / (hi - lo);
+  const line = pts.map((p, i) => `${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
+  const short = iso => fmtShort(iso).replace(/^\S+\s/, "");
+  let ticks = "";
+  for (let v = lo; v <= hi; v += step) ticks += `<line x1="${P.l}" x2="${W-P.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#E2E2DE" stroke-dasharray="2 5"/>
+    <text x="${P.l-6}" y="${(y(v)+3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#666663" font-family="Inter">${v}</text>`;
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="De ${fmtKg(pts[0].v)} a ${fmtKg(pts[n].v)} kilos en ${pts.length} sesiones">
+    ${ticks}
+    ${n ? `<path d="M${x(0).toFixed(1)},${H-P.b} L${line.replace(/ /g, " L")} L${x(n).toFixed(1)},${H-P.b} Z" fill="rgba(19,19,18,.06)"/>
+    <polyline points="${line}" fill="none" stroke="#131312" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>` : ""}
+    ${pts.slice(0, n).map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="3" fill="#fff" stroke="#131312" stroke-width="2"/>`).join("")}
+    <circle cx="${x(n).toFixed(1)}" cy="${y(pts[n].v).toFixed(1)}" r="10" fill="rgba(19,19,18,.12)"/>
+    <circle cx="${x(n).toFixed(1)}" cy="${y(pts[n].v).toFixed(1)}" r="5.5" fill="#131312" stroke="#fff" stroke-width="2.5"/>
+    <text x="${P.l}" y="${H-5}" font-size="10" fill="#666663" font-family="Inter">${short(pts[0].date)}</text>
+    ${n ? `<text x="${W-P.r}" y="${H-5}" font-size="10" fill="#666663" font-family="Inter" text-anchor="end">${short(pts[n].date)}</text>` : ""}</svg>`;
+}
+
+function chart(pts){
+  const W = 322, H = 200, P = {l:30, r:16, t:14, b:26};
+  if (pts.length < 2) return `<p class="empty" style="padding:20px 0">Con dos sesiones o más verás aquí la evolución.</p>`;
+  const vs = pts.map(p => p.v), min = Math.min(...vs), max = Math.max(...vs);
+  const span = max - min || 10, step = span <= 10 ? 5 : span <= 30 ? 10 : 20;
+  const lo = Math.floor((min - span * .15) / step) * step, hi = Math.ceil((max + span * .15) / step) * step;
+  const x = i => P.l + i * (W - P.l - P.r) / (pts.length - 1);
+  const y = v => P.t + (hi - v) * (H - P.t - P.b) / (hi - lo);
+  const line = pts.map((p,i) => `${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
+  const area = `M${x(0).toFixed(1)},${H-P.b} L${line.replace(/ /g," L")} L${x(pts.length-1).toFixed(1)},${H-P.b} Z`;
+  let ticks = "";
+  for (let v = lo; v <= hi; v += step) ticks += `<line x1="${P.l}" x2="${W-P.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#E2E2DE" stroke-dasharray="2 5"/>
+    <text x="${P.l-8}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" font-size="10" fill="#666663" font-family="Inter">${v}</text>`;
+  const n = pts.length - 1;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución del peso máximo en ${esc(S.progressEx)}: de ${fmtKg(pts[0].v)} a ${fmtKg(pts[n].v)} kilos en ${pts.length} sesiones">
+    ${ticks}<path d="${area}" fill="rgba(19,19,18,.06)"/>
+    <polyline points="${line}" fill="none" stroke="#131312" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.slice(0, n).map((p,i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="3.5" fill="#fff" stroke="#131312" stroke-width="2"/>`).join("")}
+    <circle cx="${x(n).toFixed(1)}" cy="${y(pts[n].v).toFixed(1)}" r="13" fill="rgba(19,19,18,.12)"/>
+    <circle cx="${x(n).toFixed(1)}" cy="${y(pts[n].v).toFixed(1)}" r="7.5" fill="#131312" stroke="#fff" stroke-width="3"/>
+    <text x="${P.l}" y="${H-6}" font-size="10" fill="#666663" font-family="Inter">${fmtShort(pts[0].date).replace(/^\S+\s/, "")}</text>
+    <text x="${W-P.r}" y="${H-6}" font-size="10" fill="#666663" font-family="Inter" text-anchor="end">${fmtShort(pts[n].date).replace(/^\S+\s/, "")}</text></svg>`;
+}
+
+// ---------- Interacción ----------
+async function startDay(id){
+  if (S.draft && S.draft.day !== id && !(await askConfirm("Tienes otro entrenamiento sin guardar. ¿Descartarlo y empezar este?", "Descartar y empezar"))) return;
+  if (!S.draft || S.draft.day !== id){
+    const sets = {};
+    for (const e of dayById(id).ex){
+      if (!e.s) continue;
+      const last = lastFor(e.n);
+      if (last) sets[e.n] = Array.from({length:e.s}, (_, k) => last.sets[k] ?? null);
+    }
+    S.draft = {id:"s" + Date.now(), day:id, date:today(), sets, done:{}};
+  }
+  persistDraft();
+  S.view = "session"; render(); scrollTo(0,0);
+}
+
+document.addEventListener("click", async ev => {
+  const t = ev.target.closest("button, [data-start]");
+  if (!t) return;
+  if (t.dataset.go){ S.view = t.dataset.go; render(); scrollTo(0,0); }
+  else if (t.dataset.start) startDay(t.dataset.start);
+  else if (t.hasAttribute("data-resume")){ S.view = "session"; render(); }
+  else if (t.hasAttribute("data-exit")){ S.view = S.draft && S.draft.editing ? "log" : "home"; render(); scrollTo(0,0); }
+  else if (t.dataset.tab){ S.tab = t.dataset.tab; S.histAdd = null; render(); }
+  else if (t.dataset.pday){ goProgDay(ROUTINE.findIndex(d => d.id === t.dataset.pday)); }
+  else if (t.dataset.hday){ S.histOpen = t.dataset.hday; render(); }
+  else if (t.dataset.hadd){ S.histAdd = t.dataset.hadd; render(); }
+  else if (t.dataset.addday){
+    const iso = S.histAdd; if (!iso) return;
+    document.querySelectorAll("[data-addday]").forEach(b => b.disabled = true);
+    try{
+      saveSession({id:"s" + Date.now(), day:t.dataset.addday, date:iso, ts:new Date(iso + "T12:00:00").toISOString(), sets:lastSetsOfDay(t.dataset.addday, iso), done:{}});
+      S.histAdd = null; S.histOpen = iso; render();
+      toast(savedMsg("entreno añadido"));
+    }catch(e){ document.querySelectorAll("[data-addday]").forEach(b => b.disabled = false); toast("No se ha podido guardar. Inténtalo de nuevo."); }
+  }
+  else if (t.hasAttribute("data-hclose")){ S.histOpen = null; S.histAdd = null; render(); }
+  else if (t.dataset.hmonth){ shiftMonth(Number(t.dataset.hmonth)); }
+  else if (t.hasAttribute("data-discard")){
+    const msg = S.draft.editing ? "¿Descartar los cambios de este entrenamiento?" : "¿Eliminar el entrenamiento en curso? Se perderá lo que hayas apuntado.";
+    if (!(await askConfirm(msg, S.draft.editing ? "Descartar cambios" : "Eliminar entrenamiento"))) return;
+    const wasEditing = S.draft.editing;
+    clearDraft();
+    S.view = wasEditing ? "log" : "home"; render(); scrollTo(0,0);
+    toast(wasEditing ? "Cambios descartados" : "Entrenamiento eliminado");
+  }
+  else if (t.hasAttribute("data-save")){
+    const d = S.draft;
+    const any = Object.values(d.sets).some(a => a.some(v => v !== null && v !== "")) || Object.values(d.done).some(Boolean);
+    if (!any){ toast("Apunta al menos un peso antes de guardar"); return; }
+    t.disabled = true; t.textContent = "guardando…";
+    try{
+      saveSession({id:d.id, day:d.day, date:d.editing ? d.date : today(), ts:d.ts || new Date().toISOString(), sets:d.sets, done:d.done});
+      clearDraft();
+      S.view = "log"; S.tab = "history"; render(); scrollTo(0,0);
+      toast(savedMsg("Entrenamiento guardado"));
+    }catch(e){ t.disabled = false; t.textContent = S.draft.editing ? "guardar cambios" : "guardar entrenamiento"; toast("No se ha podido guardar. Inténtalo de nuevo."); }
+  }
+  else if (t.dataset.edit){
+    const s = S.sessions.find(x => x.id === t.dataset.edit);
+    if (S.draft && !(await askConfirm("Tienes un entrenamiento sin guardar. ¿Descartarlo para editar este?", "Descartar y editar"))) return;
+    S.draft = JSON.parse(JSON.stringify({...s, done:s.done || {}, editing:true}));
+    persistDraft(); S.view = "session"; render(); scrollTo(0,0);
+  }
+  else if (t.dataset.del){
+    if (!(await askConfirm("¿Borrar este entrenamiento? No se puede deshacer.", "Borrar"))) return;
+    try{ deleteSession(t.dataset.del); render(); toast(savedMsg("Entrenamiento borrado")); }
+    catch(e){ toast("No se ha podido borrar. Inténtalo de nuevo."); }
   }
 });
 
-if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(APP_URL)) document.getElementById("setup").hidden = false;
-else if (getPin()) openApp(getPin());
-else askPin();
+document.addEventListener("input", ev => {
+  const el = ev.target;
+  if (el.dataset.ex !== undefined){
+    const e = dayById(S.draft.day).ex[+el.dataset.ex];
+    const arr = S.draft.sets[e.n] || Array(e.s).fill(null);
+    const v = el.value.replace(",", ".");
+    arr[+el.dataset.set] = v === "" ? null : Number(v);
+    S.draft.sets[e.n] = arr; persistDraft();
+    el.classList.toggle("filled", v !== "");
+  }
+});
+document.addEventListener("change", ev => {
+  const el = ev.target;
+  if (el.dataset.done !== undefined){ S.draft.done[el.dataset.done] = el.checked; persistDraft(); }
+  else if (el.id === "exsel"){ S.progressEx = el.value; render(); }
+});
+
+initStore();
+
+// La app se guarda en el iPhone para abrir también sin conexión
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
 </html>

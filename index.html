@@ -15,7 +15,7 @@
 <style>
   :root{ --bg:#FAFAF8; --ink:#131312; --muted:#666663; --soft:#F2F2EF; --red:#D92D2D; }
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
   /* La app ocupa toda la pantalla, respetando la muesca y la barra de inicio del iPhone */
   /* La app ocupa toda la pantalla: la barra de estado queda transparente encima */
   #app{position:fixed;left:0;right:0;top:0;width:100%;height:100%;height:max(100%,100lvh);border:0;display:block;background:var(--bg)}
@@ -60,12 +60,24 @@ function openApp(pin){
   form.hidden = true;
   // Márgenes de la barra de estado y de la barra de inicio del iPhone: se los pasamos a la app
   const ps = getComputedStyle(document.getElementById("probe"));
-  const sb = parseFloat(ps.paddingBottom) || 0, st = parseFloat(ps.paddingTop) || 0;
+  const app = isHomeApp(), notch = Math.max(screen.width, screen.height) >= 812;
+  let sb = parseFloat(ps.paddingBottom) || 0, st = parseFloat(ps.paddingTop) || 0;
+  // Si iOS no nos da los márgenes, usamos los de un iPhone con isla/notch
+  if (app && notch){ if (!st) st = 59; if (!sb) sb = 34; }
   frame.src = APP_URL + (APP_URL.includes("?") ? "&" : "?") + "k=" + encodeURIComponent(pin) + "&sb=" + Math.round(sb) + "&st=" + Math.round(st);
   frame.hidden = false;
-  // En el iPhone, como app de inicio, el 100% a veces se queda corto por la barra de estado: usamos la pantalla entera
-  if (navigator.standalone) frame.style.height = Math.max(innerHeight, screen.height) + "px";
+  fitFrame();
 }
+function isHomeApp(){ return navigator.standalone === true || matchMedia("(display-mode: standalone)").matches; }
+// En el iPhone, como app de inicio, iOS calcula el alto sin la barra de estado: forzamos la pantalla entera
+function fitFrame(){
+  if (!isHomeApp()) return;
+  const portrait = innerHeight >= innerWidth;
+  const full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  frame.style.height = Math.max(innerHeight, full) + "px";
+}
+addEventListener("resize", fitFrame);
+addEventListener("orientationchange", () => setTimeout(fitFrame, 300));
 function askPin(message){
   frame.hidden = true; frame.removeAttribute("src");
   err.textContent = message || "";

@@ -15,10 +15,13 @@
 <style>
   :root{ --bg:#FAFAF8; --ink:#131312; --muted:#666663; --soft:#F2F2EF; --red:#D92D2D; }
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
   /* La app ocupa toda la pantalla, respetando la muesca y la barra de inicio del iPhone */
   /* La app ocupa toda la pantalla: la barra de estado queda transparente encima */
-  #app{position:fixed;left:0;right:0;top:0;width:100%;height:100%;height:max(100%,100lvh);border:0;display:block;background:var(--bg)}
+  /* Fallo de iOS: como app de inicio con barra transparente, el alto se queda corto en lo que mide la barra de estado.
+     Sumamos ese alto a la página y al marco de la app para llegar hasta abajo del todo */
+  html{min-height:calc(100% + env(safe-area-inset-top,0px))}
+  #app{position:absolute;left:0;right:0;top:0;width:100%;height:calc(100% + env(safe-area-inset-top,0px));border:0;display:block;background:var(--bg)}
   #probe{position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px);padding-top:env(safe-area-inset-top,0px)}
   #pin{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:calc(32px + env(safe-area-inset-top,0px)) 24px calc(32px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto}
   .wordmark{font-family:"Archivo",sans-serif;font-stretch:125%;font-weight:850;font-size:40px;letter-spacing:-.03em;margin-bottom:6px}

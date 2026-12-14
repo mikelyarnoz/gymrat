@@ -752,26 +752,18 @@ function featuredDay(){
 // ---------- Planificación: entreno, entreno, descanso ----------
 // A partir de hoy (o de mañana si hoy ya está hecho/en curso) reparte los siguientes días:
 // si llevas 2 o más días seguidos entrenando, el siguiente es descanso; si no, toca el siguiente de la rotación.
-// ---------- Vueltas: los 4 entrenos se completan antes de repetir ----------
-// Recorre el historial en orden: cada entreno se suma a la vuelta actual; si ya estaba en ella
-// (o la vuelta tenía los 4), empieza una vuelta nueva. Los siguientes entrenos son los que
-// faltan en la vuelta actual, en el orden de la rutina a partir del último que hiciste.
+// ---------- Orden de los entrenos: primero el que más tiempo llevas sin hacer ----------
+// Se ordenan los 4 entrenos por la última vez que los hiciste (el más antiguo primero; los que nunca
+// has hecho van delante, en el orden de la rutina). El próximo es el primero de esa lista y los
+// siguientes siguen el mismo orden: al hacer uno pasa a ser el más reciente y vuelve al final.
+// El entreno en curso cuenta como hecho hoy.
 function trainingQueue(n){
-  const ids = ROUTINE.map(d => d.id), N = ids.length;
-  const hist = sorted().slice().reverse().map(s => s.day);
+  const hist = sorted().slice().reverse().map(s => s.day);      // del más antiguo al más reciente
   if (S.draft && !S.draft.editing) hist.push(S.draft.day);
-  let cycle = new Set();
-  hist.forEach(d => { if (cycle.has(d) || cycle.size === N) cycle = new Set(); cycle.add(d); });
-  let last = hist[hist.length - 1];
-  const out = [];
-  while (out.length < n){
-    if (cycle.size === N) cycle = new Set();
-    const start = last ? (ids.indexOf(last) + 1) % N : 0;
-    let pick = ids[start];
-    for (let k = 0; k < N; k++){ const d = ids[(start + k) % N]; if (!cycle.has(d)){ pick = d; break; } }
-    out.push(pick); cycle.add(pick); last = pick;
-  }
-  return out;
+  const order = ROUTINE.map((d, i) => ({id:d.id, i, last:hist.lastIndexOf(d.id)}))
+    .sort((a, b) => (a.last - b.last) || (a.i - b.i))
+    .map(x => x.id);
+  return Array.from({length:n}, (_, k) => order[k % order.length]);
 }
 
 function plan(days = 14){
@@ -783,7 +775,7 @@ function plan(days = 14){
   // Días seguidos entrenados justo antes del primer día a planificar
   let streak = 0;
   for (let k = start - 1; trained.has(isoOf(new Date(base.getTime() + k * DAY))); k--) streak++;
-  // Próximos entrenos: primero se completa la vuelta actual con los que faltan
+  // Próximos entrenos: primero el que más tiempo llevas sin hacer
   const queue = trainingQueue(days);
   const out = [];
   for (let k = start; k < start + days; k++){
